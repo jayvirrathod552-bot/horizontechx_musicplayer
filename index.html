@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Horizon Music Player - Ultra-Modern Futuristic Web Player</title>
+  <meta name="description" content="Experience 2,000+ full-length streaming tracks with Horizon Music Player. Real-time HTML5 Canvas audio visualizer, 3D rotating vinyl disc, Spotify-style popular artists discography, and glassmorphic dark theme.">
+  <meta name="keywords" content="Horizon Music Player, Web Audio Player, Spotify India Top 50, Visualizer, Glassmorphism, 3D Vinyl">
+  <meta name="author" content="Horizon">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Ambient Glowing Background Spheres -->
+  <div class="ambient-glow-container" aria-hidden="true">
+    <div class="ambient-sphere sphere-1" id="ambientSphere1"></div>
+    <div class="ambient-sphere sphere-2" id="ambientSphere2"></div>
+    <div class="ambient-sphere sphere-3" id="ambientSphere3"></div>
+  </div>
+
+  <!-- Main Application Container -->
+  <main class="app-container" id="mainApp">
+
+    <!-- ==========================================================
+         LEFT PANE: 3D VINYL STAGE, VISUALIZER & PLAYBACK CONTROLS
+         ========================================================== -->
+    <section class="player-stage" id="playerStage" aria-label="Audio Player Controls">
+      
+      <!-- Stage Header -->
+      <div class="stage-header">
+        <div class="brand-badge">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </div>
+          <span class="brand-text">Horizon</span>
+        </div>
+        <div class="status-pill" id="playbackStatusPill">
+          <span class="live-dot"></span>
+          <span id="statusPillText">Ready</span>
+        </div>
+      </div>
+
+      <!-- 3D Vinyl Stage -->
+      <div class="vinyl-stage-container" id="vinylStageContainer">
+        <!-- Main Album Art Card -->
+        <div class="vinyl-album-card" id="albumCoverCard">
+          <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80" alt="Current Track Album Art" class="album-cover-img" id="heroAlbumCover">
+          <div class="album-gloss-overlay"></div>
+        </div>
+        <!-- 3D Sliding & Spinning Vinyl Disc -->
+        <div class="vinyl-record-disc" id="vinylRecordDisc" aria-hidden="true">
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-center-label">
+            <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80" alt="Center Vinyl Label" id="vinylCenterCover">
+            <div class="vinyl-center-hole"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Track Information -->
+      <div class="track-info-header">
+        <div class="track-texts">
+          <div class="song-title-wrap">
+            <h1 class="song-title" id="heroSongTitle">Tum Hi Ho</h1>
+          </div>
+          <span class="song-artist" id="heroSongArtist" title="Click to view artist profile">Arijit Singh</span>
+          <div class="song-details-sub">
+            <span class="genre-tag" id="heroSongGenre">Hindi & Bollywood</span>
+            <span class="album-tag" id="heroSongAlbum">• Aashiqui 2</span>
+          </div>
+        </div>
+        <button class="btn-like-hero" id="btnHeroLike" title="Add to Liked Songs" aria-label="Like Track">
+          ♥
+        </button>
+      </div>
+
+      <!-- Real-Time HTML5 Canvas Audio Visualizer -->
+      <div class="visualizer-section">
+        <div class="visualizer-header">
+          <span class="viz-title">60FPS Web Audio Engine</span>
+          <div class="viz-toggle-btns">
+            <button class="btn-viz-mode active" id="btnVizBars" title="Equalizer Bars">📊 Bars</button>
+            <button class="btn-viz-mode" id="btnVizWave" title="Oscilloscope Wave">🌊 Wave</button>
+          </div>
+        </div>
+        <canvas class="visualizer-canvas" id="audioVisualizerCanvas"></canvas>
+      </div>
+
+      <!-- Scrub Bar & Timeline -->
+      <div class="timeline-section">
+        <div class="scrub-container" id="timelineScrubContainer" role="slider" aria-label="Playback timeline scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="scrub-rail">
+            <div class="scrub-buffer-bar" id="timelineBufferBar"></div>
+            <div class="scrub-progress-bar" id="timelineProgressBar">
+              <div class="scrub-handle"></div>
+            </div>
+          </div>
+          <div class="scrub-tooltip" id="scrubTooltip">0:00</div>
+        </div>
+        <div class="time-readout">
+          <span id="timeElapsed">0:00</span>
+          <span id="timeTotal">4:22</span>
+        </div>
+      </div>
+
+      <!-- Primary Playback Controls Bar -->
+      <div class="controls-primary">
+        <button class="btn-ctrl" id="btnShuffle" title="Shuffle (S)" aria-label="Shuffle Queue">🔀</button>
+        <button class="btn-ctrl" id="btnPrev" title="Previous Track (Left Arrow)" aria-label="Previous Track">⏮</button>
+        <button class="btn-ctrl" id="btnRewind10" title="Rewind 10 seconds (J)" aria-label="Rewind 10s">⏪ 10s</button>
+        <button class="btn-ctrl btn-ctrl-play" id="btnPlayPause" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
+        <button class="btn-ctrl" id="btnForward10" title="Fast Forward 10 seconds (K)" aria-label="Fast Forward 10s">10s ⏩</button>
+        <button class="btn-ctrl" id="btnNext" title="Next Track (Right Arrow)" aria-label="Next Track">⏭</button>
+        <button class="btn-ctrl" id="btnRepeat" title="Repeat Mode (L)" aria-label="Cycle Repeat Mode">🔁</button>
+      </div>
+
+      <!-- Secondary Controls: Playback Speed & Volume -->
+      <div class="controls-secondary">
+        <div class="speed-selector-wrap">
+          <label for="speedSelector" class="speed-label">SPEED:</label>
+          <select id="speedSelector" class="speed-select" aria-label="Playback Speed">
+            <option value="0.75">0.75x</option>
+            <option value="1.0" selected>1.0x (Normal)</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2.0">2.0x</option>
+          </select>
+        </div>
+
+        <div class="volume-wrap">
+          <button class="btn-mute" id="btnMute" title="Mute/Unmute (M)" aria-label="Mute Audio">🔊</button>
+          <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="85" aria-label="Volume Slider">
+          <span class="volume-percent" id="volumePercentText">85%</span>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ==========================================================
+         RIGHT PANE: SEARCH, CATEGORIES, ARTIST RAIL & QUEUE
+         ========================================================== -->
+    <section class="explorer-stage" id="explorerStage" aria-label="Track Explorer and Queue">
+      
+      <!-- Topbar: Live Search & Action Pills -->
+      <div class="explorer-topbar">
+        <div class="search-box-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search 2,000+ tracks by title, artist, album, or genre..." aria-label="Search Tracks">
+          <button class="search-clear-btn" id="searchClearBtn" title="Clear Search">✕</button>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn-action-pill" id="btnShortcutsModal" title="Keyboard Shortcuts (?)">
+            <span>⌨ Shortcuts</span>
+          </button>
+          <button class="btn-action-pill btn-upload-accent" id="btnUploadTrigger" title="Import Local Audio">
+            <span>➕ Upload</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills Bar -->
+      <nav class="category-pills-bar" id="categoryPillsBar" aria-label="Genre Filters">
+        <button class="cat-pill active" data-cat="all">🔥 All Songs (2,000+)</button>
+        <button class="cat-pill" data-cat="spotify_india">🟢 Spotify India Top 50</button>
+        <button class="cat-pill" data-cat="spotify_global">🟢 Spotify Global Top 50</button>
+        <button class="cat-pill" data-cat="hindi_bollywood">🇮🇳 Hindi & Bollywood</button>
+        <button class="cat-pill" data-cat="punjabi">🎤 Punjabi Mega Hits</button>
+        <button class="cat-pill" data-cat="pop">🇬🇧 English & Pop</button>
+        <button class="cat-pill" data-cat="edm">🎛️ EDM & Dance</button>
+        <button class="cat-pill" data-cat="rock">🎸 Rock & Classics</button>
+        <button class="cat-pill" data-cat="lofi">☕ Lo-Fi & Study Chill</button>
+        <button class="cat-pill" data-cat="ambient">🌌 Ambient & Meditation</button>
+        <button class="cat-pill" data-cat="liked">❤️ Liked Songs</button>
+        <button class="cat-pill" data-cat="uploads">📁 My Uploads</button>
+      </nav>
+
+      <!-- Spotify-Style Popular Artists Rail -->
+      <div class="artists-rail-section" id="artistsRailSection">
+        <div class="section-label-row">
+          <span class="section-label">🌟 Popular Artists & Discographies</span>
+          <span style="font-size:0.72rem; color:var(--text-dim);">Click artist to explore discography</span>
+        </div>
+        <div class="artists-scroll-rail" id="artistsScrollRail" role="region" aria-label="Popular Artists Rail">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Artist Discography Profile Banner (Dynamic) -->
+      <div class="artist-profile-banner" id="artistProfileBanner" style="display: none;">
+        <div class="artist-banner-left">
+          <img src="" alt="" class="artist-banner-avatar" id="bannerArtistAvatar">
+          <div>
+            <div class="artist-banner-tag">🔵 VERIFIED SPOTIFY ARTIST</div>
+            <h2 class="artist-banner-title" id="bannerArtistName">Arijit Singh</h2>
+            <p class="artist-banner-stats" id="bannerArtistStats">92.4M+ Monthly Listeners • Hindi & Bollywood</p>
+          </div>
+        </div>
+        <div class="artist-banner-actions">
+          <button class="btn-banner-play" id="btnBannerPlayArtist">▶ Play Artist Songs</button>
+          <button class="btn-banner-clear" id="btnBannerClearFilter" title="Return to All Songs">✕ Clear Filter</button>
+        </div>
+      </div>
+
+      <!-- Track Queue Table Header -->
+      <div class="queue-header-row">
+        <div class="col-index">#</div>
+        <div class="col-title">TITLE & ARTIST</div>
+        <div class="col-album">ALBUM</div>
+        <div class="col-duration">TIME</div>
+        <div class="col-actions">FAV</div>
+      </div>
+
+      <!-- Track Queue List (High-Performance Virtual Container) -->
+      <div class="track-queue-container" id="trackQueueContainer" role="list" aria-label="Songs list">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Local File Dropzone Footer -->
+      <div class="dropzone-footer" id="localDropzone" title="Drag and drop audio files here">
+        <div class="dropzone-text">
+          <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+          <span><strong>Drag & drop local audio files</strong> (.mp3, .wav, .flac, .ogg) or click browse</span>
+        </div>
+        <button class="btn-browse-file" id="btnBrowseLocal">Browse Files</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Hidden File Input for Custom Audio Uploads -->
+  <input type="file" id="hiddenFileInput" accept="audio/*" multiple style="display: none;">
+
+  <!-- Keyboard Shortcuts Modal (? key) -->
+  <div class="modal-overlay" id="shortcutsModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">⌨ Keyboard Shortcuts</h3>
+        <button class="modal-close-btn" id="btnCloseShortcuts" aria-label="Close Modal">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcut-item">
+          <span class="shortcut-label">Play / Pause</span>
+          <kbd class="shortcut-key">Space</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Next Track</span>
+          <kbd class="shortcut-key">→</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Previous Track</span>
+          <kbd class="shortcut-key">←</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Volume Up / Down</span>
+          <kbd class="shortcut-key">↑ / ↓</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Toggle Mute</span>
+          <kbd class="shortcut-key">M</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Toggle Shuffle</span>
+          <kbd class="shortcut-key">S</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Cycle Repeat</span>
+          <kbd class="shortcut-key">L</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Favorite Track</span>
+          <kbd class="shortcut-key">F</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Rewind 10s</span>
+          <kbd class="shortcut-key">J</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Forward 10s</span>
+          <kbd class="shortcut-key">K</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="js/songs-data.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/audio-player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
